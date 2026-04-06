@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>heav3lyn informações</title>
+
+<style>
+body {
+    background-color: #000;
+    color: #00ff88;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: #111;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px #00ff88;
+}
+
+h1 {
+    color: #00ff88;
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    outline: none;
+}
+
+button {
+    padding: 10px 20px;
+    background: #00ff88;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00cc66;
+}
+
+.result {
+    margin-top: 20px;
+    text-align: left;
+    word-wrap: break-word;
+}
+
+.footer {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #00ff88;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>heav3lyn informações</h1>
+
+    <input type="text" id="url" placeholder="Digite a URL (https://exemplo.com)">
+    <br><br>
+    <button onclick="buscar()">Buscar Informações</button>
+
+    <div class="result" id="resultado"></div>
+</div>
+
+<div class="footer">
+    Criado por ZAMBRIUS CYBERTEAM, SECRET MASTER
+</div>
+
+<script>
+async function buscar() {
+    let url = document.getElementById("url").value;
+    let resultado = document.getElementById("resultado");
+
+    if (!url) {
+        resultado.innerHTML = "Digite uma URL válida!";
+        return;
+    }
+
+    resultado.innerHTML = "Buscando...";
+
+    try {
+        // Proxy para evitar bloqueio CORS
+        let proxy = "https://api.allorigins.win/get?url=" + encodeURIComponent(url);
+
+        let response = await fetch(proxy);
+        let data = await response.json();
+
+        let html = data.contents;
+
+        // Pegar título da página
+        let titulo = html.match(/<title>(.*?)<\/title>/i);
+        titulo = titulo ? titulo[1] : "Não encontrado";
+
+        // Pegar meta description
+        let desc = html.match(/<meta name="description" content="(.*?)"/i);
+        desc = desc ? desc[1] : "Não encontrada";
+
+        resultado.innerHTML = `
+            <p><b>Título:</b> ${titulo}</p>
+            <p><b>Descrição:</b> ${desc}</p>
+            <p><b>Tamanho HTML:</b> ${html.length} caracteres</p>
+        `;
+    } catch (erro) {
+        resultado.innerHTML = "Erro ao buscar informações.";
+    }
+}
+</script>
+
+</body>
+</html>
